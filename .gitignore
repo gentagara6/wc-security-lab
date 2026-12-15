@@ -7,7 +7,10 @@ wp-cli.phar
 *.pid
 
 # Local server / IDE
-.vscode/
 .idea/
 Thumbs.db
 desktop.ini
+
+# Ignore .vscode except the shared settings that silence Intelephense false positives
+.vscode/*
+!.vscode/settings.json

@@ -1,0 +1,8 @@
+{
+  "_comment": "WordPress core is not in this repo (setup.ps1 fetches it), so Intelephense cannot resolve WP/WooCommerce symbols. These are false positives; the code runs. Disable those diagnostics.",
+  "intelephense.diagnostics.undefinedFunctions": false,
+  "intelephense.diagnostics.undefinedTypes": false,
+  "intelephense.diagnostics.undefinedConstants": false,
+  "intelephense.diagnostics.undefinedMethods": false,
+  "intelephense.diagnostics.undefinedProperties": false
+}
