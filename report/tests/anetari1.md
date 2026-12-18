@@ -11,17 +11,26 @@
 - **Ndryshimi:** login si customerA → `order/13` (e vetja) → ndrysho në `order/14` (e customerB)
 - **Rezultati i pritur (i sigurt):** 403 / 404 / vetëm porosia e vet
 - **Hapat në Burp (≥5):**
-  1. Proxy: kap kërkesën `order/13` (baseline). *(screenshot)*
-  2. Repeater: ridërgo `order/13`, konfirmo të dhënat e A. *(screenshot)*
-  3. Repeater: ndrysho në `order/14`, ridërgo; thekso parametrin. *(screenshot req+resp)*
-  4. Comparer: krahaso përgjigjen e A me atë të ndryshuar; thekso ndryshimin. *(screenshot)*
-  5. Vendim: nëse hapet porosia e B → **Vulnerable** (ndalu, masko të dhënat).
-- **Rezultati aktual:** [fill]
-- **Përfundimi:** [Vulnerable / Secure — nëse Secure, cili mekanizëm e ndaloi]
-- **Ashpërsia:** [OWASP + CVSS nëse kryesore]
+  1. Proxy → HTTP history: kërkesa `login` (customerA) → Response me `Set-Cookie: lab_uid=Mg%3D%3D` (Base64 i "2"). 📸 `T1-01-login.png`
+  2. Repeater: `GET order/13` → `{"id":13,"customer":2,"total":"3.50",...}` (porosia e vet). 📸 `T1-02-order13.png`
+  3. Repeater: ndrysho `order/13`→`order/14` → `{"id":14,"customer":3,...}` (porosia e customerB). 📸 `T1-03-idor.png`
+  4. Comparer (Words): **7 differences** mes dy përgjigjeve (customer, total, email, name, address). 📸 `T1-04-comparer.png`
+  5. Kontroll shtesë: `order/14` **pa asnjë cookie → 401 Unauthorized** (kërkohet login, por JO pronësi).
+- **Rezultati aktual:** I loguar si **customerA** (uid 2), lexova porosinë e **customerB** (uid 3) duke ndryshuar vetëm ID-në (`13`→`14`): email `cust3@wc-lab.test`, emër `Test User3`, adresë `Rr. Test 3, Prishtine`, total `8.00`. Pa cookie kthen 401; me cookie të customerA kthen 200. Nuk ekziston asnjë kontroll që porosia t'i përkasë përdoruesit të sesionit.
+- **Përfundimi:** **Vulnerable** — IDOR / Broken Object Level Authorization. Endpoint-i kërkon autentikim (401 pa cookie) por **jo autorizim** (çdo klient i loguar lexon porosinë e kujtdo).
+- **Ashpërsia:** OWASP **A01** · `CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N` → **6.5 (Medium)** — ekspozim i PII (email, emër, adresë).
 - **Fix:** Kontroll pronësie në server: krahaso `customer_id` të porosisë me përdoruesin e sesionit; përndryshe 403.
 - **Retest:** [e njëjta kërkesë pas fix-it → pritet 403; screenshot para/pas]
-- **Shtojca (HTTP i maskuar):** [request + response]
+- **Shtojca (HTTP i maskuar):**
+  ```
+  GET /?rest_route=/lab/v1/order/14 HTTP/1.1
+  Host: localhost:8080
+  Cookie: lab_uid=Mg%3D%3D; lab_role=Y3VzdG9tZXI%3D
+
+  HTTP/1.1 200 OK
+  {"id":14,"customer":3,"status":"processing","total":"8.00",
+   "email":"cust3@wc-lab.test","name":"Test User3","address":"Rr. Test 3, Prish****"}
+  ```
 
 ---
 
@@ -60,7 +69,7 @@
   5. Vendim: nëse hapet receta e B → **Vulnerable** (ndalu, masko barnat).
 - **Rezultati aktual:** [fill]
 - **Përfundimi:** [fill]
-- **Ashpërsia (nëse kryesore):** `CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N` → High (7.1)
+- **Ashpërsia (nëse kryesore):** `CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N` → **Medium (6.5)** (baza CVSS; por të dhëna shëndetësore — receta të të gjithë pacientëve — pra ndikim real i lartë)
 - **Fix:** Kontroll pronësie në server (receta duhet t'i përkasë përdoruesit të sesionit).
 - **Retest:** [fill]
 - **Shtojca:** [fill]

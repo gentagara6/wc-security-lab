@@ -76,7 +76,7 @@ Shih skedarët:
 
 ## 8. Gjetja kryesore (me CVSS të plotë)
 **[Rekomandim: T3 — IDOR te recetat]**
-- Vektori: `CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N` → **High (7.1)**
+- Vektori: `CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N` → **Medium (6.5)** (baza CVSS; natyra e të dhënave — shëndetësore — e ngre ndikimin real)
 - Skenari (2 fjali): *Çdo klient i regjistruar mund të lexojë recetën e një klienti tjetër duke ndryshuar një ID në një kërkesë. Kjo ekspozon të dhëna shëndetësore (barnat e përshkruara) të të gjithë klientëve.*
 
 ## 9. Rreziku & rekomandimet
