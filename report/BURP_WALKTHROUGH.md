@@ -7,9 +7,12 @@ Përdor këtë si model për të gjitha testet. Lab-i: **http://localhost:8080**
 
 ## A. Konfigurimi i Burp (një herë)
 1. Hap **Burp Suite Community** → **Temporary project** → **Use Burp defaults** → Start.
-2. **Proxy → Intercept**: kliko **Intercept is off** (e lëmë të fikur; i kapim nga HTTP history).
-3. **Proxy → Open browser** (shfletuesi i brendshëm i Burp-it — i para-konfiguruar, pa certifikatë).
-4. **Target → Scope → Add** `http://localhost:8080` → "Yes" për ta kufizuar. (Opsionale: te HTTP history filtro "Show only in-scope".)
+2. ⚠️ **Zhvendos listener-in e Burp-it:** lab-i përdor 8080, ndaj Burp-i duhet port tjetër. **Proxy → Proxy settings → Proxy listeners → Edit → porti `8081` → OK**. (Përndryshe del "looping back".)
+3. **Proxy → Intercept**: kliko **Intercept is off** (i kapim nga HTTP history).
+4. **Proxy → Open browser** (shfletuesi i brendshëm, pa certifikatë). Rihape pas çdo ndryshimi të listener-it.
+5. **Target → Scope → Add** `http://localhost:8080` → "Yes". (Opsionale: te HTTP history filtro "Show only in-scope".)
+
+> Nëse Burp thotë *"Failed to connect to localhost:8080"*: serveri duhet nisur me `-S 127.0.0.1:8080` (IPv4), jo `localhost` (që mund të lidhet vetëm në IPv6).
 
 > Çdo veprim = një screenshot me shpjegim. Ridërgimi i njëjtë pa ndryshim NUK numërohet si hap.
 

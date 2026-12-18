@@ -125,7 +125,7 @@ Set-Content "$SiteDir\router.php" $router -Encoding UTF8
 
 Write-Host "[8/8] Nisja e serverit ne porten $Port..." -ForegroundColor Cyan
 Get-NetTCPConnection -State Listen -LocalPort $Port -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }
-Start-Process php -ArgumentList '-d','error_reporting=0','-S',"localhost:$Port",'-t',$SiteDir,"$SiteDir\router.php" -WindowStyle Hidden | Out-Null
+Start-Process php -ArgumentList '-d','error_reporting=0','-S',"127.0.0.1:$Port",'-t',$SiteDir,"$SiteDir\router.php" -WindowStyle Hidden | Out-Null
 
 Write-Host ""
 Write-Host "GATI!  $SiteUrl" -ForegroundColor Green

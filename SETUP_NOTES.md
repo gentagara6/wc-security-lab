@@ -32,11 +32,11 @@
 ## Si të nisësh/ndalësh serverin
 Nisja (nga PowerShell):
 ```powershell
-php -d error_reporting=0 -S localhost:8080 -t C:\xampp\htdocs\wc-lab C:\xampp\htdocs\wc-lab\router.php
+php -d error_reporting=0 -S 127.0.0.1:8080 -t C:\xampp\htdocs\wc-lab C:\xampp\htdocs\wc-lab\router.php
 ```
 Ose në prapavijë (mban PID-in):
 ```powershell
-$p = Start-Process php -ArgumentList '-d','error_reporting=0','-S','localhost:8080','-t','C:\xampp\htdocs\wc-lab','C:\xampp\htdocs\wc-lab\router.php' -WindowStyle Hidden -PassThru; $p.Id
+$p = Start-Process php -ArgumentList '-d','error_reporting=0','-S','127.0.0.1:8080','-t','C:\xampp\htdocs\wc-lab','C:\xampp\htdocs\wc-lab\router.php' -WindowStyle Hidden -PassThru; $p.Id
 ```
 Ndalja:
 ```powershell
@@ -58,3 +58,9 @@ Login-i pranon edhe GET, pra mund të hysh duke vizituar:
 http://localhost:8080/?rest_route=/lab/v1/login&username=customerA&password=CustA!2026
 ```
 Kjo vendos cookie-t `lab_uid` dhe `lab_role`. (Vetë kjo — kredenciale në URL — është gjithashtu një e metë.)
+
+## Burp Suite — konfigurim (e rëndësishme)
+Lab-i përdor portin **8080**, kështu që Burp-i NUK mund ta ketë listener-in e vet po aty (përndryshe del "looping back" ose "Failed to connect").
+1. Burp → **Proxy → Proxy settings → Proxy listeners** → **Edit** → ndrysho portin në **8081**.
+2. Lidhu me lab-in gjithmonë me `127.0.0.1` / `localhost` (serveri dëgjon në IPv4). Nëse Burp thotë "Failed to connect to localhost:8080", sigurohu që serveri është nisur me `-S 127.0.0.1:8080` (jo `localhost`, që mund të lidhet vetëm në IPv6 `::1`).
+3. Rihap shfletuesin e brendshëm (**Proxy → Open browser**) pas çdo ndryshimi të listener-it.
