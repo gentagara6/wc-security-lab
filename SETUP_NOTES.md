@@ -44,3 +44,17 @@ Get-NetTCPConnection -State Listen -LocalPort 8080 | ForEach-Object { Stop-Proce
 ```
 
 > Shënim: serveri ndalet kur fiket kompjuteri — nise sërish me komandën e mësipërme.
+
+## Nëse kërkesat "ngrijnë" (timeout)
+php -S ka një fije të vetme; WP-Cron/Action Scheduler bën një kërkesë loopback që e bllokon. Zgjidhja (tashmë e vendosur nga setup.ps1):
+```powershell
+php "C:\xampp\htdocs\wc-lab\wp-cli.phar" --path="C:\xampp\htdocs\wc-lab" config set DISABLE_WP_CRON true --raw
+```
+Pastaj rinise serverin.
+
+## Login nga shfletuesi (për Burp)
+Login-i pranon edhe GET, pra mund të hysh duke vizituar:
+```
+http://localhost:8080/?rest_route=/lab/v1/login&username=customerA&password=CustA!2026
+```
+Kjo vendos cookie-t `lab_uid` dhe `lab_role`. (Vetë kjo — kredenciale në URL — është gjithashtu një e metë.)

@@ -61,7 +61,7 @@ add_action('rest_api_init', function () {
     $open = '__return_true'; // no real permission checks anywhere (that is the point)
 
     register_rest_route('lab/v1', '/login', array(
-        'methods' => 'POST', 'permission_callback' => $open, 'callback' => 'labvuln_login'));
+        'methods' => array('GET', 'POST'), 'permission_callback' => $open, 'callback' => 'labvuln_login')); // GET lejohet qe login-i te behet nga shfletuesi (dhe eshte vete nje e mete: kredenciale ne URL)
 
     register_rest_route('lab/v1', '/me', array(
         'methods' => 'GET', 'permission_callback' => $open, 'callback' => 'labvuln_me'));

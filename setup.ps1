@@ -64,6 +64,7 @@ if (-not (Test-Path "$SiteDir\wp-cli.phar")) {
 Write-Host "[3/8] Konfigurimi & instalimi i WordPress..." -ForegroundColor Cyan
 wp config create --dbname=$DbName --dbuser=$DbUser --dbpass=$DbPass --dbhost="$DbHost" --dbcharset=utf8mb4 --force
 wp core install --url="$SiteUrl" --title="Barnatore Lab Shop" --admin_user=$AdminUser --admin_password=$AdminPass --admin_email=$AdminEmail --skip-email
+wp config set DISABLE_WP_CRON true --raw   # shmang bllokimin loopback te php -S (serveri me nje fije)
 
 Write-Host "[4/8] Instalimi i WooCommerce..." -ForegroundColor Cyan
 if (-not (Test-Path "$SiteDir\wp-content\plugins\woocommerce\woocommerce.php")) {
