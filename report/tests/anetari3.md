@@ -148,3 +148,8 @@
   HTTP/1.1 500 Internal Server Error
   Sorry, you are not allowed to upload this file type.
   ```
+
+---
+
+## Kufizimet & dëshmia
+- Dëshmia: HTTP history e ruajtur me datë/orë te `report/evidence/anetari3_http_history.xml` (Proxy → HTTP history → Save items)
