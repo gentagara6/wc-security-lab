@@ -71,7 +71,7 @@
 - **Përfundimi:** **Vulnerable** — Stored (persistent) XSS. Dy mungesa të pavarura: pa sanitizim në hyrje te `labvuln_add_note()` dhe pa enkodim në dalje te `labvuln_list_notes()`.
 - **Ashpërsia:** OWASP **A03:2021 (= A05:2025)** · `CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N` → **6.1 (Medium)**. `PR:N` (mbjellja s'kërkon login), `UI:R` (viktima duhet të hapë `/notes`), `S:C` (script-i ekzekutohet në kontekstin/origjinën e viktimës — fushë tjetër sigurie), `C:L/I:L` (vjedhje sesioni / defacement i kufizuar). **I qëndrueshëm** → prek çdo përdorues që hap faqen.
 - **Fix:** Sanitizo input-in me `sanitize_text_field()` (ose `wp_kses()` për HTML të kufizuar) te `labvuln_add_note()`, dhe enkodo daljen me `esc_html()` te `labvuln_list_notes()`. *(Faza 4, dega `finesa/fix-input-validation`)*
-- **Retest:** [TODO: plotësohet në fazën e fix-it]
+- **Retest (pas fix-it):** Rihapja e `/notes` → shënimet e ruajtura (`test123<b>`, `<img src=x onerror=alert(1)>`) dalin tani si tekst i enkoduar (`test123&lt;b&gt;`, `&lt;img...&gt;`), pa bold, pa alert. ![T9_05_alert.png](images/T9_05_alert.png) (para) + ![T9_06_retest_fixed.png](images/T9_06_retest_fixed.png) (pas). **Mekanizmi:** `esc_html()` në dalje enkodon `<`/`>`/`&` → payload-i shfaqet si tekst, jo si HTML/JS; neutralizon edhe payload-et e mbjella më parë. `sanitize_text_field()` në hyrje i heq tag-et te shënimet e reja (mbrojtje në dy shtresa).
 - **Shtojca (HTTP — pa të dhëna personale):**
   ```
   POST /?rest_route=/lab/v1/note HTTP/1.1
