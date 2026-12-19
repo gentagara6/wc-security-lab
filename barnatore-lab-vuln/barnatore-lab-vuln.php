@@ -206,10 +206,13 @@ function labvuln_product_lookup($req) {
     global $wpdb;
     $t   = $wpdb->prefix . 'lab_meds';
     $sku = $req->get_param('sku');
-    // VULN: no prepare(), direct concatenation
-    $sql = "SELECT id, sku, name FROM $t WHERE sku = '$sku'";
+    // FIX (T8): parametrized query via $wpdb->prepare() — the value is bound as %s,
+    // not concatenated, so it can never break out of the string literal. ($t comes
+    // from $wpdb->prefix, not from user input.)
+    $sql  = $wpdb->prepare("SELECT id, sku, name FROM $t WHERE sku = %s", $sku);
     $rows = $wpdb->get_results($sql);
-    return array('query' => $sql, 'rows' => $rows);
+    // FIX (T8): do not leak the built SQL back to the client.
+    return array('rows' => $rows);
 }
 
 /* ---- VULN #9 (Stored XSS, A03): note stored and later rendered unescaped ---- */
