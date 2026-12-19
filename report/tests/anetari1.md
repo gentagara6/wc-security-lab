@@ -78,10 +78,13 @@
 - **Ndryshimi:** login si customerA → `prescription/1` (e vet) → `prescription/2` (e customerB)
 - **Rezultati i pritur (i sigurt):** 403 / 404
 - **Hapat në Burp (≥5):**
-  1. Proxy: kap `prescription/1`. *(screenshot)*
-  2. Repeater: ridërgo, konfirmo recetën e A. *(screenshot)*
-  3. Repeater: ndrysho në `prescription/2`, ridërgo. *(screenshot)*
-  4. Comparer: krahaso përgjigjet. *(screenshot)*
+  1. Proxy: kap `prescription/1`.
+  2. Repeater: ridërgo, konfirmo recetën e A (Amoxicillin).
+     ![T3-01-presc1](images/anetari1/T3-01-presc1.png)
+  3. Repeater: ndrysho në `prescription/2`, ridërgo → receta e B (Sertraline).
+     ![T3-02-idor](images/anetari1/T3-02-idor.png)
+  4. Comparer: krahaso përgjigjet (**4 differences**).
+     ![T3-03-comparer](images/anetari1/T3-03-comparer.png)
   5. Vendim: nëse hapet receta e B → **Vulnerable** (ndalu, masko barnat).
 - **Rezultati aktual:** I loguar si **customerA**, `GET prescription/2` ktheu `{"user_id":3,"text":"Rx #2 (customerB): Sertraline 50mg, 1x/day, 30 days."}` — receta (të dhëna shëndetësore) e customerB, pa asnjë kontroll pronësie. Pa cookie → 401.
 - **Përfundimi:** **Vulnerable** — IDOR te të dhëna të ndjeshme shëndetësore.
