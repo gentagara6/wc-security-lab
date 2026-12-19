@@ -46,12 +46,16 @@
   3. Repeater: dërgo `id=14&status=completed`. *(screenshot)*
   4. Verifikim: hap `order/14`, shih statusin e ndryshuar. *(screenshot)*
   5. (Opsionale) Autorize: ridërgo si customerA për të parë mungesën e kontrollit.
-- **Rezultati aktual:** [fill]
-- **Përfundimi:** [fill]
-- **Ashpërsia:** [fill]
+- **Rezultati aktual:** I loguar si **customerA**, `POST order-status` me `id=14&status=completed` ktheu `{"ok":true,"id":14,"status":"completed"}`. Një klient i thjeshtë ndryshoi statusin e një porosie — veprim që i takon vetëm adminit. *(Statusi u kthye në `processing` pas provës.)*
+- **Përfundimi:** **Vulnerable** — Broken Access Control (mungon kontrolli i aftësisë `manage_woocommerce`).
+- **Ashpërsia:** OWASP **A01** · `CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:N` → **6.5 (Medium)**.
 - **Fix:** Kërko aftësinë `manage_woocommerce` (`current_user_can`) para veprimit.
-- **Retest:** [fill]
-- **Shtojca:** [fill]
+- **Retest:** pas fix-it, kërkesa si customerA → **403**. 📸 para/pas
+- **Shtojca (HTTP):**
+  ```
+  POST /?rest_route=/lab/v1/order-status   Body: id=14&status=completed
+  → {"ok":true,"id":14,"status":"completed"}
+  ```
 
 ---
 
@@ -67,9 +71,13 @@
   3. Repeater: ndrysho në `prescription/2`, ridërgo. *(screenshot)*
   4. Comparer: krahaso përgjigjet. *(screenshot)*
   5. Vendim: nëse hapet receta e B → **Vulnerable** (ndalu, masko barnat).
-- **Rezultati aktual:** [fill]
-- **Përfundimi:** [fill]
+- **Rezultati aktual:** I loguar si **customerA**, `GET prescription/2` ktheu `{"user_id":3,"text":"Rx #2 (customerB): Sertraline 50mg, 1x/day, 30 days."}` — receta (të dhëna shëndetësore) e customerB, pa asnjë kontroll pronësie. Pa cookie → 401.
+- **Përfundimi:** **Vulnerable** — IDOR te të dhëna të ndjeshme shëndetësore.
 - **Ashpërsia (nëse kryesore):** `CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N` → **Medium (6.5)** (baza CVSS; por të dhëna shëndetësore — receta të të gjithë pacientëve — pra ndikim real i lartë)
 - **Fix:** Kontroll pronësie në server (receta duhet t'i përkasë përdoruesit të sesionit).
-- **Retest:** [fill]
-- **Shtojca:** [fill]
+- **Retest:** pas fix-it, `prescription/2` si customerA → **403/404**. 📸 para/pas
+- **Shtojca (HTTP i maskuar):**
+  ```
+  GET /?rest_route=/lab/v1/prescription/2   Cookie: lab_uid=Mg%3D%3D
+  → {"user_id":3,"text":"Rx #2 (customerB): Sertraline 50mg, 1x/**** ..."}
+  ```
