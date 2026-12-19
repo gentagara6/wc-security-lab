@@ -18,3 +18,12 @@
   4. **Decoder:** `' OR '1'='1` → *Encode as URL* → `%27%20OR%20%271%27%3D%271` (output → input i Repeater/Intruder). *(veprim ndihmës — pa screenshot të veçantë)*
   5. **Intruder (Sniper, numërim kolonash):** `sku=MED-PARA-500' ORDER BY §N§#`, listë `1..5`. Length: `1→649, 2→649, 3→649, 4→591, 5→591` → bie te 4 ⇒ **3 kolona** (përputhet me `SELECT id,sku,name`). ![T8_03_intruder_orderby.png](images/T8_03_intruder_orderby.png)
   6. **Comparer (Words):** baseline (1 rresht) vs i injektuar (3 rreshta) → ndryshimi i theksuar. ![T8_04_comparer.png](images/T8_04_comparer.png)
+- **Rezultati aktual:** Me `sku=' OR '1'='1`, kushti `WHERE` u bë gjithmonë i vërtetë dhe endpoint-i ktheu **të 3 rreshtat** e tabelës `wp_lab_meds` në vend të një. Fusha `query` e përgjigjes konfirmoi injektimin drejtpërdrejt. Numërimi me `ORDER BY` provoi **3 kolona**, pra një `UNION SELECT ...,...,... ` do të lexonte tabela të tjera të skemës `wc_lab` (p.sh. `wp_users`). *Nuk e ekzekutova UNION-in ndaj të dhënave të ndjeshme — ndalova te prova (PoC i padëmshëm).*
+- **Përfundimi:** **Vulnerable** — SQL Injection in-band (boolean + e gatshme për UNION). Input-i nuk filtrohet/parametrizohet para pyetjes SQL.
+- **Ashpërsia:** OWASP **A03:2021 (= A05:2025)** · `CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N` → **7.5 (High)**.
+  - **AV:N** — ndaj rrjetit (HTTP). **AC:L** — e parëndësishme, pa kushte. **PR:N** — endpoint-i s'kërkon login (konfirmuar). **UI:N** — pa ndërveprim.
+  - **S:U** — mbetet brenda të njëjtës fushë autorizimi (DB-ja e aplikacionit). **C:H** — UNION mund të lexojë çdo tabelë të `wc_lab` (p.sh. hash-et në `wp_users`). **I:N** — `$wpdb->get_results()` nuk lejon stacked queries, pra pa shkrim. **A:N** — pa ndikim disponueshmërie.
+  - **Skenari (2 fjali):** *Një sulmues anonim dërgon një `sku` të injektuar te `product-lookup` dhe përmes një `UNION SELECT` me 3 kolona lexon tabela të tjera të bazës, përfshirë hash-et e fjalëkalimeve te `wp_users`. Meqë endpoint-i s'kërkon fare autentikim, çdo vizitor i internetit mund ta nxjerrë të gjithë bazën e dyqanit.*
+  - *Shënim grupi: ky vektor (7.5) është më i ashpër se gjetja aktuale kryesore e grupit (T3 IDOR, 6.5). Propozohet te koordinatori si gjetje kryesore; vendimi përfundimtar s'është imi.*
+- **Fix:** `$wpdb->prepare("SELECT id, sku, name FROM $t WHERE sku = %s", $sku)` + hiq kthimin e `query`-s nga përgjigja. *(implementohet te Faza 4, dega `finesa/fix-input-validation`)*
+- **Retest:** [TODO: plotësohet në fazën e fix-it]
