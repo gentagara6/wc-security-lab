@@ -51,8 +51,10 @@
 - **Rezultati i pritur (i sigurt):** 403 / mohim
 - **Hapat në Burp (≥5):**
   1. Proxy: kap një kërkesë të zakonshme si customerA. *(screenshot)*
-  2. Repeater: ndërto kërkesën POST `order-status`. *(screenshot)*
-  3. Repeater: dërgo `id=14&status=completed`. *(screenshot)*
+  2. Repeater: ndërto kërkesën POST `order-status`.
+     ![T2-01-request](images/anetari1/T2-01-request.png)
+  3. Repeater: dërgo `id=14&status=completed` → `{"ok":true,"id":14,"status":"completed"}`.
+     ![T2-02-response](images/anetari1/T2-02-response.png)
   4. Verifikim: hap `order/14`, shih statusin e ndryshuar. *(screenshot)*
   5. (Opsionale) Autorize: ridërgo si customerA për të parë mungesën e kontrollit.
 - **Rezultati aktual:** I loguar si **customerA**, `POST order-status` me `id=14&status=completed` ktheu `{"ok":true,"id":14,"status":"completed"}`. Një klient i thjeshtë ndryshoi statusin e një porosie — veprim që i takon vetëm adminit. *(Statusi u kthye në `processing` pas provës.)*
