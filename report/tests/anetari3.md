@@ -60,3 +60,20 @@
 - **Ashpërsia:** OWASP **A03:2021 (= A05:2025)** · `CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N` → **6.1 (Medium)**. `PR:N` (mbjellja s'kërkon login), `UI:R` (viktima duhet të hapë `/notes`), `S:C` (script-i ekzekutohet në kontekstin/origjinën e viktimës — fushë tjetër sigurie), `C:L/I:L` (vjedhje sesioni / defacement i kufizuar). **I qëndrueshëm** → prek çdo përdorues që hap faqen.
 - **Fix:** Sanitizo input-in me `sanitize_text_field()` (ose `wp_kses()` për HTML të kufizuar) te `labvuln_add_note()`, dhe enkodo daljen me `esc_html()` te `labvuln_list_notes()`. *(Faza 4, dega `finesa/fix-input-validation`)*
 - **Retest:** [TODO: plotësohet në fazën e fix-it]
+- **Shtojca (HTTP — pa të dhëna personale):**
+  ```
+  POST /?rest_route=/lab/v1/note HTTP/1.1
+  Host: localhost:8080
+  Content-Type: application/x-www-form-urlencoded
+
+  text=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E
+  → 200 {"ok":true,"count":2}
+
+  GET /?rest_route=/lab/v1/notes HTTP/1.1
+  Host: localhost:8080
+  → 200 Content-Type: text/html
+  <h3>Notes</h3><div class="note">test123<b>...</div><div class="note"><img src=x onerror=alert(1)></div>
+  ```
+
+---
+
