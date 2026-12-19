@@ -38,7 +38,7 @@
   - **Skenari (2 fjali):** *Një sulmues anonim dërgon një `sku` të injektuar te `product-lookup` dhe përmes një `UNION SELECT` me 3 kolona lexon tabela të tjera të bazës, përfshirë hash-et e fjalëkalimeve te `wp_users`. Meqë endpoint-i s'kërkon fare autentikim, çdo vizitor i internetit mund ta nxjerrë të gjithë bazën e dyqanit.*
   - *Shënim grupi: ky vektor (7.5) është më i ashpër se gjetja aktuale kryesore e grupit (T3 IDOR, 6.5). Propozohet te koordinatori si gjetje kryesore; vendimi përfundimtar s'është imi.*
 - **Fix:** `$wpdb->prepare("SELECT id, sku, name FROM $t WHERE sku = %s", $sku)` + hiq kthimin e `query`-s nga përgjigja. *(implementohet te Faza 4, dega `finesa/fix-input-validation`)*
-- **Retest:** [TODO: plotësohet në fazën e fix-it]
+- **Retest (pas fix-it):** E njëjta kërkesë `sku=' OR '1'='1` → `{"rows":[]}` (bosh) dhe fusha `query` e hequr. Baseline `sku=MED-PARA-500` kthen ende 1 rresht → funksionaliteti i paprekur. ![T8_02_repeater_or11.png](images/T8_02_repeater_or11.png) (para) + ![T8_05_retest_fixed.png](images/T8_05_retest_fixed.png) (pas). **Mekanizmi:** parametri i lidhur me `$wpdb->prepare(... %s ...)` e trajton `' OR '1'='1` si **vlerë literale SKU**, pra nuk mund të dalë nga string-u dhe s'ndryshon më logjikën SQL.
 - **Shtojca (HTTP — pa të dhëna personale):**
   ```
   GET /?rest_route=/lab/v1/product-lookup&sku=%27%20OR%20%271%27%3D%271 HTTP/1.1
