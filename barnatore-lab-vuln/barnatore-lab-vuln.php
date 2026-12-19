@@ -236,7 +236,8 @@ function labvuln_list_notes($req) {
 /* ---- VULN #10 (Reflected XSS, A03): q echoed unescaped into HTML ---- */
 function labvuln_search($req) {
     $q = (string) $req->get_param('q');
-    $html = '<html><body><h3>Results for: ' . $q . '</h3><p>No products found.</p></body></html>';
+    // FIX (T10): encode on output before placing user input into the HTML context.
+    $html = '<html><body><h3>Results for: ' . esc_html($q) . '</h3><p>No products found.</p></body></html>';
     $resp = new WP_REST_Response($html, 200);
     $resp->header('Content-Type', 'text/html; charset=utf-8');
     return $resp;
