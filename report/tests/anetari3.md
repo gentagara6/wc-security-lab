@@ -113,3 +113,38 @@
   → 200 Content-Type: text/html
   <html><body><h3>Results for: <img src=x onerror=alert(1)></h3><p>No products found.</p></body></html>
   ```
+
+---
+
+## Gjetje shtesë — Upload me tip të gabuar (test negativ)
+> Mbulon nënkategorinë "upload i skedarit me tip të gabuar" që i mungon T8–T10. Raportuar **veçmas** siç lejon Opsioni A. Testi është ndaj **WordPress-it bazë** (jo plugin-i i lab-it); pritet "Not vulnerable".
+- **OWASP / WSTG:** A04:2021 Insecure Design (= A06:2025) · CWE-434 (Unrestricted File Upload) · WSTG-BUSL-09 (Malicious Files) + WSTG-BUSL-08 (Unexpected File Types)
+- **Hipoteza:** WordPress bazë e validon tipin e skedarit; një `.php` nuk duhet pranuar (pa `ALLOW_UNFILTERED_UPLOADS`).
+- **Endpoint:** `POST /wp-admin/media-new.php` (Media → Add New; handler-i i ngarkimit), i loguar si admin.
+- **Ndryshimi:** ngarko `test.php` (markues i padëmshëm) → provë bypass: Content-Type fals, rename `.jpg`.
+- **Rezultati i pritur (i sigurt):** refuzim — "Sorry, this file type is not permitted for security reasons".
+- **Hapat në Burp:**
+  1. Login wp-admin si admin.
+  2. Media → Add New → `test.php` → refuzim në UI. ![EXTRA_01_media_reject.png](images/EXTRA_01_media_reject.png)
+  3. Repeater: `POST async-upload.php` baseline → refuzim. ![EXTRA_02_repeater_baseline.png](images/EXTRA_02_repeater_baseline.png)
+  4. Repeater bypass A: Content-Type i pjesës → `image/jpeg`, emri mbetet `test.php`. ![EXTRA_03_bypass_contenttype.png](images/EXTRA_03_bypass_contenttype.png)
+  5. Repeater bypass B: `filename="test.jpg"` + `Content-Type: image/jpeg`, përmbajtja ende PHP → refuzim (verifikim i përmbajtjes). ![EXTRA_04_bypass_rename.png](images/EXTRA_04_bypass_rename.png)
+- **Rezultati aktual:** Të tri provat u refuzuan. (1) Ngarkim i drejtpërdrejtë `test.php` → `HTTP 500`, *"Sorry, you are not allowed to upload this file type."* (2) Content-Type i falsifikuar `image/jpeg` me emër `test.php` → prapë refuzim (WP kontrollon prapashtesën, jo vetëm Content-Type). (3) Riemërtim `test.jpg` me përmbajtje PHP → prapë refuzim (WP verifikon edhe përmbajtjen reale — një `.jpg` që s'është imazh i vërtetë bie).
+- **Përfundimi:** **NEGATIV / i sigurt (Not vulnerable).** Mbrojtja e ngarkimit të WP-së i ndaloi të tria vektorët (direkt, Content-Type spoof, riemërtim); s'ka dobësi upload në lab.
+- **Mekanizmi (fjalia):** WP validon me `wp_check_filetype_and_ext()` ndaj allow-listës së `get_allowed_mime_types()` **dhe** verifikon përmbajtjen reale (finfo / `getimagesize`); `.php` s'është në listë, Content-Type i deklaruar nga klienti nuk e anashkalon (validim nga prapashtesa reale), dhe një `.jpg` fals pa strukturë imazhi refuzohet — pra as spoofing i emrit as i Content-Type nuk kalon.
+- **Ashpërsia:** Informative / **Not vulnerable** (kontroll ekzistues i WP). Dobësi reale do të ishte vetëm me një endpoint custom upload pa validim — s'ekziston në këtë lab.
+- **Shtojca (HTTP — cookie/token të maskuara):**
+  ```
+  POST /wp-admin/media-new.php HTTP/1.1
+  Host: localhost:8080
+  Cookie: wordpress_logged_in_***=***; wp-settings-time-***=***
+  Content-Type: multipart/form-data; boundary=----WebKitFormBoundary***
+  ...
+  Content-Disposition: form-data; name="async-upload"; filename="test.jpg"
+  Content-Type: image/jpeg
+
+  <?php echo "test"; ?>
+
+  HTTP/1.1 500 Internal Server Error
+  Sorry, you are not allowed to upload this file type.
+  ```
