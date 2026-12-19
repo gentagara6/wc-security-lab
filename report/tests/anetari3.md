@@ -43,3 +43,9 @@
 
 ---
 
+## T9 — Stored XSS
+- **OWASP / WSTG:** A03:2021 Injection (= A05:2025) / WSTG-INPV-02
+- **Hipoteza:** Input-i i ruajtur (`text`) ruhet raw dhe shfaqet pa enkodim te `/notes` me `Content-Type: text/html`, pra tag-et HTML interpretohen.
+- **Endpoint:** `POST /?rest_route=/lab/v1/note` (ruan) + `GET /?rest_route=/lab/v1/notes` (shfaq). Asnjëri s'kërkon login.
+- **Ndryshimi:** `text=test123<b>` (markues i padëmshëm) → pastaj `text=<img src=x onerror=alert(1)>` (PoC ekzekutimi).
+- **Rezultati i pritur (i sigurt):** shfaqet si tekst, tag-et të enkoduara (`&lt;b&gt;`).
