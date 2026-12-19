@@ -218,14 +218,16 @@ function labvuln_product_lookup($req) {
 /* ---- VULN #9 (Stored XSS, A03): note stored and later rendered unescaped ---- */
 function labvuln_add_note($req) {
     $notes = get_option('labvuln_notes', array());
-    $notes[] = (string) $req->get_param('text'); // stored raw
+    // FIX (T9): sanitize on the way in (strips tags / control chars).
+    $notes[] = sanitize_text_field((string) $req->get_param('text'));
     update_option('labvuln_notes', $notes);
     return array('ok' => true, 'count' => count($notes));
 }
 function labvuln_list_notes($req) {
     $notes = get_option('labvuln_notes', array());
     $html = '<h3>Notes</h3>';
-    foreach ($notes as $n) { $html .= '<div class="note">' . $n . '</div>'; } // rendered raw
+    // FIX (T9): encode on output — defense-in-depth with the input sanitization above.
+    foreach ($notes as $n) { $html .= '<div class="note">' . esc_html($n) . '</div>'; }
     $resp = new WP_REST_Response($html, 200);
     $resp->header('Content-Type', 'text/html; charset=utf-8');
     return $resp;
