@@ -2,6 +2,18 @@
 
 > OWASP: numërimi `A03:2021 Injection (= A05:2025)` — i njëjtë në gjithë këtë skedar.
 
+## Tabela e moduleve Burp (T8–T10)
+| Module | Purpose | Input from | Output to |
+|--------|---------|------------|-----------|
+| Proxy / HTTP history | Kap kërkesat live (`product-lookup`, `note`, `notes`, `search`) | Shfletuesi i brendshëm | Repeater |
+| Repeater | Modifikon & ridërgon një kërkesë (baseline → payload; retest para/pas) | Proxy | Comparer |
+| Decoder | URL-encode i payload-eve (`' OR '1'='1`, `<b>`, `<img…>`) | Payload-i manual | Repeater, Intruder |
+| Intruder | Numërim kolonash SQL me `ORDER BY 1..N` (listë ≤30, Sniper) | Repeater | Comparer |
+| Comparer | Krahason dy përgjigje (baseline vs injektim; raw vs i enkoduar pas fix-it) | Repeater | Gjetja |
+| Browser i brendshëm | Konfirmon renderim/ekzekutim XSS (bold, alert) | URL / `/notes` | Dëshmi (screenshot) |
+
+*Zinxhiri tipik:* **T8:** Proxy → Repeater → Decoder → Intruder → Comparer · **T9:** Proxy → Repeater → Browser · **T10:** Decoder → Repeater → Browser.
+
 ---
 
 ## T8 — SQL Injection ⭐ kandidate për gjetje kryesore (ashpërsia më e lartë e grupit)
