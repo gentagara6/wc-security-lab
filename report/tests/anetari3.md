@@ -89,3 +89,15 @@
   3. **Repeater (markuesi):** `q=test123%3Cb%3E` → `<h3>Results for: test123<b></h3>` — `<b>` **i papërpunuar**, pa enkodim. Thekso `q=`. ![T10_02_marker.png](images/T10_02_marker.png)
   4. **Repeater (PoC):** `q=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E` → reflektohet i papërpunuar në trup (ekzekutimi dëshmohet te hapi 5). *(pa screenshot të veçantë)*
   5. **Browser i brendshëm:** hap të njëjtën URL → doli **kutia alert "1"** ⇒ JavaScript ekzekutohet. ![T10_03_alert.png](images/T10_03_alert.png)
+- **Rezultati aktual:** `q` reflektohet drejtpërdrejt te `<h3>Results for: ...</h3>` pa enkodim në dalje; markuesi `<b>` u reflektua raw dhe `<img src=x onerror=alert(1)>` ekzekutoi JavaScript në shfletues. **Dallimi nga T9:** inputi **nuk ruhet** — reflektohet menjëherë në të njëjtën përgjigje (jo-persistent). *Përsëri `<img onerror>` për shkak të serializimit JSON; PoC i padëmshëm — `alert(1)`.*
+- **Përfundimi:** **Vulnerable** — Reflected (non-persistent) XSS. Mungon enkodimi i daljes te `labvuln_search()`.
+- **Ashpërsia:** OWASP **A03:2021 (= A05:2025)** · `CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N` → **6.1 (Medium)**. `UI:R` + jo-persistent ⇒ kërkon dërgimin e një lidhjeje të krijuar te viktima (inxhinieri sociale), pra ndikim real pak më i ulët se T9 i qëndrueshëm, megjithëse vektori bazë del i njëjtë.
+- **Fix:** `esc_html($q)` para konkatenimit në HTML te `labvuln_search()`; opsionale header CSP. *(Faza 4, dega `finesa/fix-input-validation`)*
+- **Retest:** [TODO: plotësohet në fazën e fix-it]
+- **Shtojca (HTTP — pa të dhëna personale):**
+  ```
+  GET /?rest_route=/lab/v1/search&q=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E HTTP/1.1
+  Host: localhost:8080
+  → 200 Content-Type: text/html
+  <html><body><h3>Results for: <img src=x onerror=alert(1)></h3><p>No products found.</p></body></html>
+  ```
