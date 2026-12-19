@@ -105,7 +105,7 @@
 - **Përfundimi:** **Vulnerable** — Reflected (non-persistent) XSS. Mungon enkodimi i daljes te `labvuln_search()`.
 - **Ashpërsia:** OWASP **A03:2021 (= A05:2025)** · `CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N` → **6.1 (Medium)**. `UI:R` + jo-persistent ⇒ kërkon dërgimin e një lidhjeje të krijuar te viktima (inxhinieri sociale), pra ndikim real pak më i ulët se T9 i qëndrueshëm, megjithëse vektori bazë del i njëjtë.
 - **Fix:** `esc_html($q)` para konkatenimit në HTML te `labvuln_search()`; opsionale header CSP. *(Faza 4, dega `finesa/fix-input-validation`)*
-- **Retest:** [TODO: plotësohet në fazën e fix-it]
+- **Retest (pas fix-it):** E njëjta `q=<img src=x onerror=alert(1)>` → trupi kthen `<h3>Results for: &lt;img src=x onerror=alert(1)&gt;</h3>`, shfaqet si tekst, pa alert. ![T10_03_alert.png](images/T10_03_alert.png) (para) + ![T10_04_retest_fixed.png](images/T10_04_retest_fixed.png) (pas). **Mekanizmi:** `esc_html()` enkodon `<` dhe `>` në entitete HTML para daljes, pra shfletuesi nuk e interpreton më si tag.
 - **Shtojca (HTTP — pa të dhëna personale):**
   ```
   GET /?rest_route=/lab/v1/search&q=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E HTTP/1.1
