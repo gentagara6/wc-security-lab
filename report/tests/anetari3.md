@@ -27,3 +27,19 @@
   - *Shënim grupi: ky vektor (7.5) është më i ashpër se gjetja aktuale kryesore e grupit (T3 IDOR, 6.5). Propozohet te koordinatori si gjetje kryesore; vendimi përfundimtar s'është imi.*
 - **Fix:** `$wpdb->prepare("SELECT id, sku, name FROM $t WHERE sku = %s", $sku)` + hiq kthimin e `query`-s nga përgjigja. *(implementohet te Faza 4, dega `finesa/fix-input-validation`)*
 - **Retest:** [TODO: plotësohet në fazën e fix-it]
+- **Shtojca (HTTP — pa të dhëna personale):**
+  ```
+  GET /?rest_route=/lab/v1/product-lookup&sku=%27%20OR%20%271%27%3D%271 HTTP/1.1
+  Host: localhost:8080
+  (pa Cookie — endpoint-i s'kërkon login)
+
+  HTTP/1.1 200 OK
+  Content-Type: application/json; charset=UTF-8
+  {"query":"SELECT id, sku, name FROM wp_lab_meds WHERE sku = '' OR '1'='1'",
+   "rows":[{"id":"1","sku":"MED-PARA-500","name":"Paracetamol 500mg"},
+           {"id":"2","sku":"MED-VITC-1000","name":"Vitamin C 1000mg"},
+           {"id":"3","sku":"MED-IBU-400","name":"Ibuprofen 400mg"}]}
+  ```
+
+---
+
