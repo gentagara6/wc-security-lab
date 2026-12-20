@@ -84,7 +84,6 @@ report/
   tests/anetari1..4.md         Per-member results (steps, raw HTTP, fix, retest)
   tests/images/                Screenshot evidence
 VULN_LIST.md                   The 12 vulnerabilities (OWASP/WSTG, endpoint, Burp chain, fix)
-WORK_SPLIT.md                  Team work split
 SETUP_NOTES.md                 URLs, accounts, server control
 PROMPTS.md                     AI-build prompts/decisions (Option A evidence)
 setup.ps1                      One-shot lab provisioning script
@@ -109,20 +108,22 @@ If the PHP server is stopped, restart it as documented in [`SETUP_NOTES.md`](SET
 > Accounts (admin, customerA, customerB) and their passwords are listed in [`SETUP_NOTES.md`](SETUP_NOTES.md); they are intentionally omitted here.
 
 ## Testing progress & results
-- **Confirmed & documented:** T1 (IDOR orders) and T8–T10 (SQLi, stored XSS, reflected XSS). T8–T10 also include implemented fixes and verified retests.
-- **Pending:** T2–T7, T11, T12 — currently templates/hypotheses in [`report/tests/`](report/tests/), not yet executed.
+- **Confirmed & documented:** all 12 tests (T1–T12), each with steps, raw HTTP evidence, OWASP/WSTG classification and CVSS severity. Results per member in [`report/tests/`](report/tests/), evidence in [`report/evidence/`](report/evidence/).
+- **Fixes implemented & retested:** T8–T10 (code-level, in the plugin). For the remaining findings, the recommended server-side fixes are documented.
 - **Negative test:** core WordPress file upload — not vulnerable (see extra finding above).
-- **Lead finding:** the group designates **T3 — IDOR on prescriptions** (`CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N` → **6.5 Medium**, per [`report/REPORT.md`](report/REPORT.md)); its detailed test is still pending. Among tests completed so far, **T8 (SQLi)** is the highest-severity confirmed finding.
+- **Lead finding:** the group designates **T3 — IDOR on prescriptions** (`CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N` → **6.5 Medium**, per [`report/REPORT.md`](report/REPORT.md)). The highest-severity finding overall is **T12 — forgeable identity cookie** (**9.8 Critical**).
+- **Severity spread (12):** 1 Critical, 4 High, 7 Medium.
 
 ## Team responsibilities
-From [`WORK_SPLIT.md`](WORK_SPLIT.md):
 
 | Member | Tests | Focus |
 |--------|-------|-------|
-| Member 1 | T1, T2, T3 | Authorization (A01) — includes the two-account authorization test |
-| Member 2 | T5, T6, T7 | Business logic (A04) |
-| Member 3 | T8, T9, T10 | Input validation (A03) |
-| Member 4 | T4, T11, T12 | API (A08) · Configuration (A05) · Session (A07) |
+| Genta Gara | T1, T2, T3 | Authorization (A01) — includes the two-account authorization test |
+| Ermira Zeka | T5, T6, T7 | Business logic (A04) |
+| Finesë Maxhuni | T8, T9, T10 | Input validation (A03) |
+| Ernesa Mavraj | T4, T11, T12 | API (A08) · Configuration (A05) · Session (A07) |
+
+The barnatoretosi.com secure-site case study was handled separately by Genta Gara.
 
 ## Security fixes & retesting
 Fixes are minimal and use standard WordPress mechanisms; each is verified by resending the **same** Repeater request before and after.
@@ -130,5 +131,5 @@ Fixes are minimal and use standard WordPress mechanisms; each is verified by res
 - **Recommended (T1–T7, T11, T12), pending implementation:** server-side ownership checks and `current_user_can()`; server-side price recalculation and quantity/coupon validation; allow-listed profile fields; removal of the debug endpoint plus security headers; signed/HMAC identity instead of plain Base64. Details in [`VULN_LIST.md`](VULN_LIST.md).
 
 ## Documentation & references
-- Project docs: [`PROMPTS.md`](PROMPTS.md) · [`VULN_LIST.md`](VULN_LIST.md) · [`WORK_SPLIT.md`](WORK_SPLIT.md) · [`SETUP_NOTES.md`](SETUP_NOTES.md) · [`report/REPORT.md`](report/REPORT.md) · [`report/BURP_WALKTHROUGH.md`](report/BURP_WALKTHROUGH.md)
+- Project docs: [`PROMPTS.md`](PROMPTS.md) · [`VULN_LIST.md`](VULN_LIST.md) · [`SETUP_NOTES.md`](SETUP_NOTES.md) · [`report/REPORT.md`](report/REPORT.md) · [`report/BURP_WALKTHROUGH.md`](report/BURP_WALKTHROUGH.md)
 - External: OWASP Top 10 · OWASP WSTG v4.2 · PortSwigger Burp Suite documentation · FIRST CVSS v3.1.
